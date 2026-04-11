@@ -39,23 +39,17 @@ type realBufferPool struct {
 func NewBufferPool() *realBufferPool {
 	return &realBufferPool{
 		pool: sync.Pool{
-			// CRITICAL: This function runs when the pool is empty.
-			// If you miss this, Get() returns nil and causes the panic.
 			New: func() interface{} {
-				return make([]byte, 32*1024) // Create a new 32KB buffer
+				return make([]byte, 32*1024)
 			},
 		},
 	}
 }
 
 func (b *realBufferPool) Get() []byte {
-	// b.pool.Get() calls the 'New' function above if the pool is empty.
-	// Since 'New' guarantees a return value, this type assertion will now differ fail.
 	return b.pool.Get().([]byte)
 }
 
 func (b *realBufferPool) Put(x []byte) {
-	// Reset the buffer before putting it back (optional but good practice)
-	// x = x[:0]
 	b.pool.Put(x)
 }
